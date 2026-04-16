@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AirSense — Air Quality Prediction System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<nav>
+  <div class="logo"><div class="logo-dot"></div>AirSense ML</div>
+  <div class="nav-right">
+    <span id="loc-label">Detecting location…</span>
+    <div class="nav-badge" id="model-badge">Loading model…</div>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <p class="hero-eyebrow">// Real-time ML Air Quality Intelligence</p>
+    <h1>Predict air quality<br><span>where you stand</span></h1>
+    <p class="hero-sub">Live pollutant data is fetched automatically from Open-Meteo, fed into a trained ML model, and compared against the US EPA formula — giving you the most accurate AQI prediction possible.</p>
+
+    <div class="fetch-banner" id="fetch-banner">
+      <span id="fetch-icon" class="fetch-icon">📡</span>
+      <div class="fetch-text">
+        <div class="fetch-title" id="fetch-title">Requesting your location…</div>
+        <div class="fetch-sub"  id="fetch-sub">Allow location access when prompted</div>
+      </div>
+      <div class="fetch-spinner" id="fetch-spinner"></div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-val" id="s-aqi">—</div><div class="stat-label">Current AQI</div></div>
+      <div class="stat"><div class="stat-val" id="s-pm25">—</div><div class="stat-label">PM2.5 μg/m³</div></div>
+      <div class="stat"><div class="stat-val" id="s-temp">—</div><div class="stat-label">Temperature</div></div>
+      <div class="stat"><div class="stat-val" id="s-wind">—</div><div class="stat-label">Wind km/h</div></div>
+      <div class="stat"><div class="stat-val" id="s-confidence">—</div><div class="stat-label">Model Confidence</div></div>
+    </div>
+  </section>
+
+  <div class="dashboard">
+
+    <!-- Live Parameters -->
+    <div class="card full-width">
+      <div class="card-header">
+        <span class="card-title"><span class="live-dot"></span>Live Environmental Parameters</span>
+        <span class="card-tag">Auto-fetched · Open-Meteo CAMS</span>
+      </div>
+      <div class="card-body">
+        <div class="city-search-row">
+          <input id="city-input" type="text" placeholder="Search any city (e.g. Delhi, Mumbai, London)…">
+          <button class="sbtn" onclick="searchCity()">🔍 Search</button>
+          <button class="sbtn" onclick="useMyLocation()">📍 My Location</button>
+        </div>
+        <div class="err-msg" id="err-msg"></div>
+
+        <div class="param-grid">
+          <div class="param-tile" id="tile-pm25"><div class="param-badge" id="badge-pm25"></div><div class="param-label">PM2.5</div><div class="param-val" id="p-pm25">—</div><div class="param-unit">μg/m³</div></div>
+          <div class="param-tile" id="tile-pm10"><div class="param-badge" id="badge-pm10"></div><div class="param-label">PM10</div><div class="param-val" id="p-pm10">—</div><div class="param-unit">μg/m³</div></div>
+          <div class="param-tile" id="tile-no2"><div class="param-badge"  id="badge-no2"></div><div class="param-label">NO₂</div><div class="param-val"  id="p-no2">—</div><div class="param-unit">μg/m³</div></div>
+          <div class="param-tile" id="tile-so2"><div class="param-badge"  id="badge-so2"></div><div class="param-label">SO₂</div><div class="param-val"  id="p-so2">—</div><div class="param-unit">μg/m³</div></div>
+          <div class="param-tile" id="tile-co"><div class="param-badge"   id="badge-co"></div><div class="param-label">CO</div><div class="param-val"   id="p-co">—</div><div class="param-unit">μg/m³</div></div>
+          <div class="param-tile" id="tile-o3"><div class="param-badge"   id="badge-o3"></div><div class="param-label">O₃</div><div class="param-val"   id="p-o3">—</div><div class="param-unit">μg/m³</div></div>
+          <div class="param-tile" id="tile-temp"><div class="param-badge" id="badge-temp"></div><div class="param-label">Temperature</div><div class="param-val" id="p-temp">—</div><div class="param-unit">°C</div></div>
+          <div class="param-tile" id="tile-humidity"><div class="param-badge" id="badge-humidity"></div><div class="param-label">Humidity</div><div class="param-val" id="p-humidity">—</div><div class="param-unit">%</div></div>
+          <div class="param-tile" id="tile-wind"><div class="param-badge" id="badge-wind"></div><div class="param-label">Wind Speed</div><div class="param-val" id="p-wind">—</div><div class="param-unit">km/h</div></div>
+        </div>
+
+        <button class="refresh-btn" onclick="refreshData()">↻ Refresh Live Data</button>
+        <button class="predict-btn" id="predict-btn" onclick="runMLPrediction()" disabled>⚡ Run ML Prediction</button>
+      </div>
+    </div>
+
+    <!-- AQI Result -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">ML Prediction Result</span>
+        <span class="card-tag" id="model-name-tag">—</span>
+      </div>
+      <div class="aqi-display">
+        <div class="aqi-circle" id="aqi-circle">
+          <div class="aqi-num" id="aqi-num">—</div>
+          <div class="aqi-unit">AQI</div>
+        </div>
+        <div class="aqi-status" id="aqi-status">Awaiting data</div>
+        <div class="aqi-desc"   id="aqi-desc">Live parameters will be fetched automatically. Click Run ML Prediction once data loads.</div>
+        <div class="compare-row" id="compare-row" style="display:none">
+          <div class="compare-item">
+            <div class="compare-label">ML Model</div>
+            <div class="compare-val" id="cmp-ml">—</div>
+          </div>
+          <div class="compare-item">
+            <div class="compare-label">EPA Formula</div>
+            <div class="compare-val" id="cmp-epa">—</div>
+          </div>
+        </div>
+        <div class="conf-bar"><div class="conf-fill" id="conf-fill"></div></div>
+        <div class="conf-labels"><span>Model confidence (CV R²)</span><span id="conf-val">—</span></div>
+      </div>
+    </div>
+
+    <!-- Pollutant Bars -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Pollutant Breakdown</span>
+        <span class="card-tag">vs safe limits</span>
+      </div>
+      <div class="card-body">
+        <div class="poll-item"><span class="poll-name">PM2.5</span><div class="poll-wrap"><div class="poll-bar" id="bar-pm25" style="background:#ef5350"></div></div><span class="poll-val" id="bval-pm25">—</span></div>
+        <div class="poll-item"><span class="poll-name">PM10</span><div class="poll-wrap"><div class="poll-bar" id="bar-pm10" style="background:#ffa726"></div></div><span class="poll-val" id="bval-pm10">—</span></div>
+        <div class="poll-item"><span class="poll-name">NO₂</span><div class="poll-wrap"><div class="poll-bar" id="bar-no2"  style="background:#ffee58"></div></div><span class="poll-val" id="bval-no2">—</span></div>
+        <div class="poll-item"><span class="poll-name">SO₂</span><div class="poll-wrap"><div class="poll-bar" id="bar-so2"  style="background:#26c6da"></div></div><span class="poll-val" id="bval-so2">—</span></div>
+        <div class="poll-item"><span class="poll-name">CO</span><div class="poll-wrap"><div class="poll-bar"  id="bar-co"   style="background:#ab47bc"></div></div><span class="poll-val" id="bval-co">—</span></div>
+        <div class="poll-item"><span class="poll-name">O₃</span><div class="poll-wrap"><div class="poll-bar"  id="bar-o3"   style="background:#66bb6a"></div></div><span class="poll-val" id="bval-o3">—</span></div>
+      </div>
+    </div>
+
+    <!-- 24h Forecast -->
+    <div class="card full-width">
+      <div class="card-header">
+        <span class="card-title">24-Hour AQI Forecast</span>
+        <span class="card-tag">Real hourly model data</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="forecastChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Health Recs -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Health Recommendations</span>
+        <span class="card-tag">Based on ML prediction</span>
+      </div>
+      <div class="card-body">
+        <ul class="rec-list" id="rec-list">
+          <li class="rec-item"><div class="rec-icon">📡</div><div class="rec-text">Fetching live data — recommendations appear after prediction.</div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 7-day Heatmap -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">7-Day AQI Heatmap</span>
+        <span class="card-tag">Forecast data</span>
+      </div>
+      <div class="card-body">
+        <div class="heatmap-labels">
+          <div class="heatmap-label">MON</div><div class="heatmap-label">TUE</div><div class="heatmap-label">WED</div>
+          <div class="heatmap-label">THU</div><div class="heatmap-label">FRI</div><div class="heatmap-label">SAT</div><div class="heatmap-label">SUN</div>
+        </div>
+        <div class="heatmap-grid" id="heatmap"></div>
+        <div class="heatmap-legend">
+          <span>Good</span>
+          <div class="legend-dots">
+            <div style="background:#00e676"></div><div style="background:#ffee58"></div>
+            <div style="background:#ffa726"></div><div style="background:#ef5350"></div>
+            <div style="background:#ab47bc"></div>
+          </div>
+          <span>Hazardous</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Model Info -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">ML Model Details</span>
+        <span class="card-tag">Trained on real CPCB data</span>
+      </div>
+      <div class="card-body">
+        <div class="acc-grid">
+          <div class="acc-item"><div class="acc-val" id="meta-r2">—</div><div class="acc-label">R² Score</div></div>
+          <div class="acc-item"><div class="acc-val" id="meta-cv">—</div><div class="acc-label">CV R²</div></div>
+          <div class="acc-item"><div class="acc-val" id="meta-train">—</div><div class="acc-label">Train samples</div></div>
+          <div class="acc-item"><div class="acc-val" id="meta-feats">—</div><div class="acc-label">Features</div></div>
+        </div>
+        <div class="section-label">FEATURE IMPORTANCE</div>
+        <div id="feat-imp"></div>
+      </div>
+    </div>
+
+    <!-- Live Feed -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><span class="live-dot"></span>API Data Stream</span>
+        <span class="card-tag">Open-Meteo CAMS</span>
+      </div>
+      <div class="card-body">
+        <div id="live-feed"></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <span class="footer-text">AirSense ML — Real data from CPCB / Kaggle · Trained with scikit-learn</span>
+  <span class="footer-text">Live sensor data: Open-Meteo CAMS · Weather: GFS · Updated hourly</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

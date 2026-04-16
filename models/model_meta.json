@@ -1,0 +1,79 @@
+{
+  "best_model": "Random Forest",
+  "features": [
+    "pm25",
+    "pm10",
+    "no2",
+    "so2",
+    "co",
+    "o3",
+    "hour_sin",
+    "hour_cos",
+    "month_sin",
+    "month_cos",
+    "day_of_week",
+    "is_weekend",
+    "city_enc"
+  ],
+  "n_train": 449768,
+  "n_test": 112443,
+  "cv_r2_mean": 0.8483,
+  "cv_r2_std": 0.2982,
+  "cities": [
+    "Ahmedabad",
+    "Aizawl",
+    "Amaravati",
+    "Amritsar",
+    "Bengaluru",
+    "Bhopal",
+    "Brajrajnagar",
+    "Chandigarh",
+    "Chennai",
+    "Coimbatore",
+    "Delhi",
+    "Ernakulam",
+    "Gurugram",
+    "Guwahati",
+    "Hyderabad",
+    "Jaipur",
+    "Jorapokhar",
+    "Kochi",
+    "Kolkata",
+    "Mumbai",
+    "Patna",
+    "Shillong",
+    "Talcher",
+    "Thiruvananthapuram",
+    "Visakhapatnam"
+  ],
+  "metrics": {
+    "Linear Regression (baseline)": {
+      "R2": 0.7252,
+      "MAE": 19.99,
+      "RMSE": 40.43,
+      "R2_meaning": "Fair \u2014 model captures main patterns",
+      "MAE_meaning": "Moderate \u2014 may misclassify category occasionally"
+    },
+    "Ridge Regression": {
+      "R2": 0.7252,
+      "MAE": 19.99,
+      "RMSE": 40.43,
+      "R2_meaning": "Fair \u2014 model captures main patterns",
+      "MAE_meaning": "Moderate \u2014 may misclassify category occasionally"
+    },
+    "Random Forest": {
+      "R2": 0.9784,
+      "MAE": 1.38,
+      "RMSE": 11.35,
+      "R2_meaning": "Excellent \u2014 model explains >95% of AQI variation",
+      "MAE_meaning": "Very accurate \u2014 predictions within 5 AQI units on average"
+    },
+    "Gradient Boosting": {
+      "R2": 0.9404,
+      "MAE": 5.62,
+      "RMSE": 18.82,
+      "R2_meaning": "Good \u2014 model explains >85% of AQI variation",
+      "MAE_meaning": "Acceptable \u2014 predictions within one AQI category boundary"
+    }
+  }
+}
